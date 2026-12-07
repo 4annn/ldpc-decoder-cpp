@@ -33,9 +33,9 @@ The simulator is configured for a systematic `(n = 1023, k = 781)` LDPC code (co
 
 ### Supported Algorithms
 - **Sum-Product Algorithm (`SPA`, `algorithm = 0`)**:
-  Computes exact check-to-variable messages in the LLR domain using $\tanh$ and $\operatorname{atanh}$ updates, with numerical clamping ($\pm 0.999999$) to prevent `atanh` singularity/overflow.
+  Computes exact check-to-variable messages in the LLR domain using $\tanh$ and $\mathrm{atanh}$ updates, with numerical clamping ($\pm 0.999999$) to prevent `atanh` singularity/overflow.
 - **Min-Sum Algorithm (`MSA`, `algorithm = 1`)**:
-  Replaces the transcendental $\tanh / \operatorname{atanh}$ check-node operations with sign-product and minimum-magnitude ($\min$) operations for lower computational complexity.
+  Replaces the transcendental $\tanh / \mathrm{atanh}$ check-node operations with sign-product and minimum-magnitude ($\min$) operations for lower computational complexity.
 
 ### Key Implementation Details
 - **Sparse Adjacency List & $O(1)$ Reverse Indexing (`HMatrix`)**:
@@ -140,5 +140,5 @@ All simulations below were conducted over an AWGN channel with BPSK modulation, 
 
 #### Summary of Findings
 - **Coding Gain**: SPA enters the waterfall region around $2.5\text{ dB}$ and reaches $\text{BER} = 9.279 \times 10^{-5}$ at $3.4\text{ dB}$, outperforming MSA (waterfall around $3.2\text{ dB}$, $\text{BER} = 1.360 \times 10^{-4}$ at $4.4\text{ dB}$) by roughly **$1.0\text{ dB}$**.
-- **Computational Trade-off**: Because SPA uses exact $\tanh / \operatorname{atanh}$ check-node updates and reaches much lower error rates earlier, total simulation time grows rapidly above $3.0\text{ dB}$ as more blocks must be decoded to hit 100 error blocks. MSA keeps lower per-iteration complexity and stays within a few hundred seconds up to $4.0\text{ dB}$.
+- **Computational Trade-off**: Because SPA uses exact $\tanh / \mathrm{atanh}$ check-node updates and reaches much lower error rates earlier, total simulation time grows rapidly above $3.0\text{ dB}$ as more blocks must be decoded to hit 100 error blocks. MSA keeps lower per-iteration complexity and stays within a few hundred seconds up to $4.0\text{ dB}$.
 - **Iteration Sensitivity**: SPA improves significantly from `1` to `10` iterations and nearly converges by `25`–`50` iterations, whereas MSA shows slower convergence across iterations.
