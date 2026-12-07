@@ -14,6 +14,12 @@ ldpc-decoder-cpp/
 │   └── ldpc_decoder.cpp    # Main LDPC encoder, AWGN channel, SPA/MSA decoder, and BER/BLER simulator
 ├── docs/
 │   └── report.pdf          # Final project report
+├── assets/
+│   ├── ber_spa_vs_msa.png       # BER comparison curve (SPA vs. MSA, max_iter=100)
+│   ├── bler_spa_vs_msa.png      # BLER comparison curve (SPA vs. MSA, max_iter=100)
+│   ├── runtime_spa_vs_msa.png   # Runtime comparison curve (SPA vs. MSA, max_iter=100)
+│   ├── ber_spa_iterations.png   # SPA BER under different max_iter (50/25/10/1)
+│   └── ber_msa_iterations.png   # MSA BER under different max_iter (50/25/10/1)
 ├── Makefile                # Build configuration (g++ with -O2)
 ├── .gitignore              # Git ignore rules for C/C++ build artifacts
 └── README.md
@@ -93,16 +99,46 @@ make clean
 
 ## Simulation Results
 
-> *Placeholder: Add your BER / BLER vs. $E_b/N_0$ performance plots and comparison tables below.*
+All simulations below were conducted over an AWGN channel with BPSK modulation, random seed `-2024`, maximum iterations `max_iter = 100`, and a stopping criterion of `100` erroneous blocks per SNR point. Full 0.1 dB-step tables are documented in [`docs/report.pdf`](docs/report.pdf).
 
-### BER / BLER Performance Curves (SPA vs. MSA)
+### BER & BLER Performance Curves (SPA vs. MSA, `max_iter = 100`)
 
-<!-- Replace with your actual plot image, e.g.: -->
-<!-- ![BER and BLER Curves](docs/ber_bler_curve.png) -->
+![BER Comparison: SPA vs MSA](assets/ber_spa_vs_msa.png)
 
-| $E_b/N_0$ (dB) | Algorithm | Max Iter | Total Blocks | BER | BLER | Runtime (s) |
+![BLER Comparison: SPA vs MSA](assets/bler_spa_vs_msa.png)
+
+### Key Simulation Data (`max_iter = 100`, Stop @ 100 Error Blocks)
+
+| $E_b/N_0$ (dB) | Algorithm | Max Iter | Decoded Blocks | BER | BLER | Runtime (s) |
 | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| 2.0 | SPA | 50 | - | - | - | - |
-| 2.0 | MSA | 50 | - | - | - | - |
-| 3.0 | SPA | 50 | - | - | - | - |
-| 3.0 | MSA | 50 | - | - | - | - |
+| 1.0 | SPA | 100 | 100 | 8.213E-02 | 1.000E+00 | 19.431 |
+| 1.0 | MSA | 100 | 100 | 1.283E-01 | 1.000E+00 | 104.599 |
+| 1.5 | SPA | 100 | 100 | 6.992E-02 | 1.000E+00 | 21.867 |
+| 1.5 | MSA | 100 | 100 | 1.240E-01 | 1.000E+00 | 105.090 |
+| 2.0 | SPA | 100 | 114 | 5.114E-02 | 8.772E-01 | 39.799 |
+| 2.0 | MSA | 100 | 100 | 1.125E-01 | 1.000E+00 | 118.950 |
+| 2.5 | SPA | 100 | 363 | 1.466E-02 | 2.755E-01 | 180.051 |
+| 2.5 | MSA | 100 | 100 | 1.065E-01 | 1.000E+00 | 100.124 |
+| 2.8 | SPA | 100 | 1,703 | 3.238E-03 | 5.872E-02 | 636.518 |
+| 3.0 | SPA | 100 | 5,273 | 9.760E-04 | 1.896E-02 | 1,556.960 |
+| 3.0 | MSA | 100 | 109 | 8.969E-02 | 9.174E-01 | 104.523 |
+| 3.2 | SPA | 100 | 16,990 | 3.056E-04 | 5.886E-03 | 3,675.766 |
+| 3.4 | SPA | 100 | 54,849 | 9.279E-05 | 1.823E-03 | 11,914.683 |
+| 3.4 | MSA | 100 | 184 | 5.402E-02 | 5.435E-01 | 158.439 |
+| 3.8 | MSA | 100 | 977 | 9.613E-03 | 1.024E-01 | 279.591 |
+| 4.0 | MSA | 100 | 2,902 | 3.430E-03 | 3.446E-02 | 564.379 |
+| 4.2 | MSA | 100 | 11,051 | 8.351E-04 | 9.049E-03 | 1,875.346 |
+| 4.4 | MSA | 100 | 69,821 | 1.360E-04 | 1.430E-03 | 11,649.830 |
+
+### Runtime & Iteration Convergence Analysis
+
+![Runtime Comparison: SPA vs MSA](assets/runtime_spa_vs_msa.png)
+
+![SPA BER vs Iteration Count](assets/ber_spa_iterations.png)
+
+![MSA BER vs Iteration Count](assets/ber_msa_iterations.png)
+
+#### Summary of Findings
+- **Coding Gain**: SPA enters the waterfall region around $2.5\text{ dB}$ and reaches $\text{BER} = 9.279 \times 10^{-5}$ at $3.4\text{ dB}$, outperforming MSA (waterfall around $3.2\text{ dB}$, $\text{BER} = 1.360 \times 10^{-4}$ at $4.4\text{ dB}$) by roughly **$1.0\text{ dB}$**.
+- **Computational Trade-off**: Because SPA uses exact $\tanh / \operatorname{atanh}$ check-node updates and reaches much lower error rates earlier, total simulation time grows rapidly above $3.0\text{ dB}$ as more blocks must be decoded to hit 100 error blocks. MSA keeps lower per-iteration complexity and stays within a few hundred seconds up to $4.0\text{ dB}$.
+- **Iteration Sensitivity**: SPA improves significantly from `1` to `10` iterations and nearly converges by `25`–`50` iterations, whereas MSA shows slower convergence across iterations.
